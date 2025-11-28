@@ -39,6 +39,12 @@ export function Landing() {
               <span className="text-2xl font-bold text-primary">PrintFlow</span>
             </div>
             <div className="flex items-center gap-4">
+              <Button variant="ghost" onClick={() => navigate('/catalog')}>
+                Browse Products
+              </Button>
+              <Button variant="ghost" onClick={() => navigate('/track')}>
+                Track Order
+              </Button>
               <Button variant="ghost" onClick={() => navigate('/login')}>
                 Login
               </Button>
@@ -164,7 +170,7 @@ export function Landing() {
           </div>
 
           <div className="text-center mt-12">
-            <Button size="lg" onClick={() => navigate('/quote-builder')}>
+            <Button size="lg" onClick={() => navigate('/catalog')}>
               Browse All Products
             </Button>
           </div>

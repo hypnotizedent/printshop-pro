@@ -5,10 +5,13 @@ import { ProtectedRoute } from './components/ProtectedRoute'
 import { Landing } from './pages/Landing'
 import { Login } from './pages/Login'
 import { Signup } from './pages/Signup'
+import { Catalog } from './pages/Catalog'
+import { Cart } from './pages/Cart'
 import { QuoteBuilder } from './pages/QuoteBuilder'
 import { ProductCustomizer } from './pages/ProductCustomizer'
 import { Dashboard } from './pages/Dashboard'
 import { OrderDetails } from './pages/OrderDetails'
+import { OrderTracking } from './pages/OrderTracking'
 import { QuoteApproval } from './pages/QuoteApproval'
 import { NotFound } from './pages/NotFound'
 import { Toaster } from 'sonner'
@@ -22,9 +25,13 @@ function App() {
             <Route path="/" element={<Landing />} />
             <Route path="/login" element={<Login />} />
             <Route path="/signup" element={<Signup />} />
+            <Route path="/catalog" element={<Catalog />} />
+            <Route path="/cart" element={<Cart />} />
             <Route path="/quote-builder" element={<QuoteBuilder />} />
             <Route path="/customize/:productId" element={<ProductCustomizer />} />
             <Route path="/quotes/:token" element={<QuoteApproval />} />
+            <Route path="/track" element={<OrderTracking />} />
+            <Route path="/track/:orderNumber" element={<OrderTracking />} />
             
             <Route
               path="/account"

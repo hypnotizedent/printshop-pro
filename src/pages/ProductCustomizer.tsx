@@ -11,11 +11,13 @@ import { getSupplierProduct, SupplierProduct } from '@/lib/supplier-api'
 import { SizeBreakdown } from '@/types'
 import { ProductPreview } from '@/components/ProductPreview'
 import { ArtworkUploader } from '@/components/ArtworkUploader'
+import { useQuote } from '@/contexts/QuoteContext'
 import { toast } from 'sonner'
 
 export function ProductCustomizer() {
   const { productId } = useParams()
   const navigate = useNavigate()
+  const { addItem } = useQuote()
   
   const [product, setProduct] = useState<SupplierProduct | null>(null)
   const [isLoading, setIsLoading] = useState(true)
@@ -23,6 +25,7 @@ export function ProductCustomizer() {
   const [selectedView, setSelectedView] = useState<'front' | 'back' | 'side'>('front')
   const [customText, setCustomText] = useState('')
   const [artworkUrl, setArtworkUrl] = useState('')
+  const [artworkFileId, setArtworkFileId] = useState('')
   const [artworkPosition, setArtworkPosition] = useState({ x: 50, y: 40, scale: 1, rotation: 0 })
   const [sizes, setSizes] = useState<SizeBreakdown>({
     S: 20,
@@ -55,16 +58,44 @@ export function ProductCustomizer() {
 
   const handleArtworkUploaded = (url: string, fileId: string) => {
     setArtworkUrl(url)
+    setArtworkFileId(fileId)
     toast.success('Artwork uploaded and ready for preview')
   }
 
   const handleArtworkRemoved = () => {
     setArtworkUrl('')
+    setArtworkFileId('')
   }
 
   const handleAddToQuote = () => {
+    if (!product || !selectedColor) {
+      toast.error('Please select a product color')
+      return
+    }
+
+    const totalQuantity = Object.values(sizes).reduce((a, b) => a + b, 0)
+    if (totalQuantity === 0) {
+      toast.error('Please select at least one size')
+      return
+    }
+
+    addItem({
+      productId: product.id,
+      productName: product.name,
+      quantity: totalQuantity,
+      colors: [selectedColor.name],
+      sizes,
+      artwork: artworkUrl ? [{
+        url: artworkUrl,
+        fileId: artworkFileId,
+        position: artworkPosition
+      }] : [],
+      text: customText,
+      estimatedPrice: product.basePrice * totalQuantity,
+    })
+
     toast.success('Added to quote!')
-    navigate('/quote-builder')
+    navigate('/cart')
   }
 
   const totalQuantity = Object.values(sizes).reduce((a, b) => a + b, 0)

@@ -1,13 +1,24 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react'
 import { SizeBreakdown } from '@/types'
 
-interface QuoteItem {
+export interface ArtworkData {
+  url: string
+  fileId: string
+  position: {
+    x: number
+    y: number
+    scale: number
+    rotation: number
+  }
+}
+
+export interface QuoteItem {
   productId: string
   productName: string
   quantity: number
   colors: string[]
   sizes: SizeBreakdown
-  artwork: File[]
+  artwork: ArtworkData[]
   text?: string
   estimatedPrice: number
 }
