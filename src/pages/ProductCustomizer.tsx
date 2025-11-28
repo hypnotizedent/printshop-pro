@@ -5,21 +5,25 @@ import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { Package, ShoppingCart, Upload } from '@phosphor-icons/react'
-import { api } from '@/lib/api'
-import { Product, SizeBreakdown } from '@/types'
+import { Badge } from '@/components/ui/badge'
+import { Package, ShoppingCart } from '@phosphor-icons/react'
+import { getSupplierProduct, SupplierProduct } from '@/lib/supplier-api'
+import { SizeBreakdown } from '@/types'
+import { ProductPreview } from '@/components/ProductPreview'
+import { ArtworkUploader } from '@/components/ArtworkUploader'
 import { toast } from 'sonner'
 
 export function ProductCustomizer() {
   const { productId } = useParams()
   const navigate = useNavigate()
   
-  const [product, setProduct] = useState<Product | null>(null)
+  const [product, setProduct] = useState<SupplierProduct | null>(null)
   const [isLoading, setIsLoading] = useState(true)
-  const [selectedColor, setSelectedColor] = useState('')
-  const [selectedSize, setSelectedSize] = useState('M')
+  const [selectedColor, setSelectedColor] = useState<{ name: string; hex: string; images?: any }>()
+  const [selectedView, setSelectedView] = useState<'front' | 'back' | 'side'>('front')
   const [customText, setCustomText] = useState('')
-  const [files, setFiles] = useState<File[]>([])
+  const [artworkUrl, setArtworkUrl] = useState('')
+  const [artworkPosition, setArtworkPosition] = useState({ x: 50, y: 40, scale: 1, rotation: 0 })
   const [sizes, setSizes] = useState<SizeBreakdown>({
     S: 20,
     M: 30,
@@ -33,10 +37,13 @@ export function ProductCustomizer() {
 
   const fetchProduct = async () => {
     try {
-      const response = await api.get(`/products/${productId}`)
-      setProduct(response.data)
-      if (response.data.colors.length > 0) {
-        setSelectedColor(response.data.colors[0])
+      if (!productId) {
+        throw new Error('No product ID')
+      }
+      const data = await getSupplierProduct(productId)
+      setProduct(data)
+      if (data.colors.length > 0) {
+        setSelectedColor(data.colors[0])
       }
     } catch (error) {
       toast.error('Failed to fetch product')
@@ -46,10 +53,13 @@ export function ProductCustomizer() {
     }
   }
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files) {
-      setFiles(Array.from(e.target.files))
-    }
+  const handleArtworkUploaded = (url: string, fileId: string) => {
+    setArtworkUrl(url)
+    toast.success('Artwork uploaded and ready for preview')
+  }
+
+  const handleArtworkRemoved = () => {
+    setArtworkUrl('')
   }
 
   const handleAddToQuote = () => {
@@ -91,31 +101,54 @@ export function ProductCustomizer() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="grid lg:grid-cols-2 gap-8">
           <div>
-            <Card className="aspect-square flex items-center justify-center bg-muted">
-              <div className="text-center">
-                <div className="text-8xl mb-4">👕</div>
-                <p className="text-muted-foreground">Product Preview</p>
-                {selectedColor && (
-                  <div className="mt-4">
-                    <div
-                      className="w-24 h-24 rounded-full mx-auto border-4 border-white shadow-lg"
-                      style={{ backgroundColor: selectedColor }}
-                    />
-                  </div>
-                )}
-              </div>
-            </Card>
+            <ProductPreview
+              productImage={
+                selectedColor?.images?.[selectedView] || 
+                product?.images[selectedView]
+              }
+              artworkUrl={artworkUrl}
+              selectedColor={selectedColor?.hex}
+              artworkPosition={artworkPosition}
+              onPositionChange={setArtworkPosition}
+              view={selectedView}
+            />
+            
+            <div className="mt-4 flex gap-2 justify-center">
+              <Button
+                variant={selectedView === 'front' ? 'default' : 'outline'}
+                onClick={() => setSelectedView('front')}
+                size="sm"
+              >
+                Front
+              </Button>
+              <Button
+                variant={selectedView === 'back' ? 'default' : 'outline'}
+                onClick={() => setSelectedView('back')}
+                size="sm"
+              >
+                Back
+              </Button>
+              <Button
+                variant={selectedView === 'side' ? 'default' : 'outline'}
+                onClick={() => setSelectedView('side')}
+                size="sm"
+              >
+                Side
+              </Button>
+            </div>
           </div>
 
           <div>
             <div className="mb-6">
               <h1 className="text-3xl font-bold mb-2">{product.name}</h1>
               <p className="text-muted-foreground mb-4">{product.description}</p>
-              <div className="flex items-center gap-4">
+              <div className="flex items-center gap-4 flex-wrap">
                 <span className="text-2xl font-bold text-primary">
                   ${product.basePrice.toFixed(2)}
                 </span>
                 <span className="text-sm text-muted-foreground">per unit</span>
+                <Badge variant="secondary">{product.supplier}</Badge>
+                <Badge variant="outline">{product.category}</Badge>
               </div>
             </div>
 
@@ -133,62 +166,44 @@ export function ProductCustomizer() {
                   <div className="flex flex-wrap gap-3 mt-2">
                     {product.colors.map((color) => (
                       <button
-                        key={color}
+                        key={color.name}
                         onClick={() => setSelectedColor(color)}
                         className={`w-12 h-12 rounded-full border-4 transition-all ${
-                          selectedColor === color
+                          selectedColor?.name === color.name
                             ? 'border-primary scale-110'
                             : 'border-border hover:border-primary/50'
                         }`}
-                        style={{ backgroundColor: color }}
+                        style={{ backgroundColor: color.hex }}
+                        title={color.name}
                       />
                     ))}
                   </div>
+                  {selectedColor && (
+                    <p className="text-sm text-muted-foreground mt-2">
+                      Selected: {selectedColor.name}
+                    </p>
+                  )}
                 </div>
 
                 <div>
-                  <Label>Supplier</Label>
-                  <p className="text-sm text-muted-foreground mt-1">{product.supplier}</p>
-                </div>
-
-                <div>
-                  <Label>Category</Label>
-                  <p className="text-sm text-muted-foreground mt-1">{product.category}</p>
+                  <Label>Available Sizes</Label>
+                  <div className="flex flex-wrap gap-2 mt-2">
+                    {product.sizes.map((size) => (
+                      <Badge key={size} variant="secondary">
+                        {size}
+                      </Badge>
+                    ))}
+                  </div>
                 </div>
               </TabsContent>
 
               <TabsContent value="design" className="space-y-4 mt-6">
-                <div>
-                  <Label>Upload Artwork</Label>
-                  <div className="mt-2 border-2 border-dashed border-border rounded-lg p-8 text-center">
-                    <Upload className="h-12 w-12 text-muted-foreground mx-auto mb-3" />
-                    <Input
-                      type="file"
-                      multiple
-                      accept="image/*"
-                      onChange={handleFileChange}
-                      className="hidden"
-                      id="artwork-upload"
-                    />
-                    <Label htmlFor="artwork-upload" className="cursor-pointer">
-                      <span className="text-primary font-medium hover:underline">
-                        Click to upload
-                      </span>
-                    </Label>
-                  </div>
-                  {files.length > 0 && (
-                    <div className="mt-3 space-y-2">
-                      {files.map((file, index) => (
-                        <div
-                          key={index}
-                          className="flex items-center justify-between bg-muted/50 rounded px-3 py-2"
-                        >
-                          <span className="text-sm truncate">{file.name}</span>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
+                <ArtworkUploader
+                  onArtworkUploaded={handleArtworkUploaded}
+                  onArtworkRemoved={handleArtworkRemoved}
+                  maxFiles={3}
+                  maxSizeMB={10}
+                />
 
                 <div>
                   <Label htmlFor="customText">Custom Text</Label>
@@ -240,7 +255,7 @@ export function ProductCustomizer() {
                     </div>
                     <div className="flex justify-between">
                       <span className="text-muted-foreground">Color:</span>
-                      <span className="font-medium">{selectedColor}</span>
+                      <span className="font-medium">{selectedColor?.name || 'Not selected'}</span>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-muted-foreground">Quantity:</span>
@@ -248,7 +263,11 @@ export function ProductCustomizer() {
                     </div>
                     <div className="flex justify-between">
                       <span className="text-muted-foreground">Artwork:</span>
-                      <span className="font-medium">{files.length} file(s)</span>
+                      <span className="font-medium">{artworkUrl ? 'Uploaded' : 'None'}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">Custom Text:</span>
+                      <span className="font-medium">{customText || 'None'}</span>
                     </div>
                     <div className="pt-3 border-t border-border">
                       <div className="flex justify-between text-lg font-bold">

@@ -12,6 +12,20 @@ A modern customer-facing web application for a custom print shop that enables cu
 
 ## Essential Features
 
+### Supplier-Sync API Integration
+- **Functionality**: Real-time connection to supplier product catalog with live inventory data, product images, pricing, color variants, and availability status
+- **Purpose**: Ensures customers always see accurate, up-to-date product information from actual suppliers, eliminating manual catalog maintenance
+- **Trigger**: On product catalog load, product detail view, or customizer access
+- **Progression**: API call to /supplier-sync/products → Parse product data (colors with hex codes, multiple view images, sizes, pricing) → Render in UI → Cache for performance
+- **Success criteria**: Products load from supplier API, color swatches render with actual hex values, multiple product views (front/back/side) available, supplier badges display correctly, API errors handled gracefully with fallbacks
+
+### Live Artwork Preview with Positioning
+- **Functionality**: Canvas-based product preview that overlays uploaded artwork on product mockups with interactive drag-to-reposition, scroll-to-scale, and click-to-rotate controls
+- **Purpose**: Gives customers immediate visual feedback on how their artwork will appear on the final product, reducing uncertainty and support requests
+- **Trigger**: Customer uploads artwork file in customizer
+- **Progression**: Upload artwork → POST to /supplier-sync/artwork/upload → Receive artwork URL → Render on canvas over product image → Enable drag/scroll/rotate interactions → Update position state → Reflect changes in real-time
+- **Success criteria**: Artwork uploads successfully to supplier API, appears on product preview within 1 second, can be dragged to reposition, scroll wheel zooms in/out, rotate button turns 90°, position coordinates display, preview can be downloaded, works across front/back/side views
+
 ### AI-Powered Landing & Quote Request
 - **Functionality**: Large centered prompt input on hero section where customers describe their print needs in natural language
 - **Purpose**: Lowers barrier to entry by letting non-technical users express needs conversationally before diving into detailed configuration
@@ -20,18 +34,18 @@ A modern customer-facing web application for a custom print shop that enables cu
 - **Success criteria**: Prompt input captures text, navigates to quote builder, shows "How it works" section and popular products grid
 
 ### Multi-Step Quote Builder Wizard
-- **Functionality**: Guided 4-step wizard (Product → Quantity → Customization → Review) with live price estimation, file upload, color pickers, and size breakdown
-- **Purpose**: Structures complex customization decisions into digestible steps while providing immediate pricing feedback
+- **Functionality**: Guided 4-step wizard (Product → Quantity → Customization → Review) with live price estimation, file upload, color pickers, and size breakdown, featuring supplier-sync API integration for real product data
+- **Purpose**: Structures complex customization decisions into digestible steps while providing immediate pricing feedback with access to live supplier inventory
 - **Trigger**: Customer navigates from landing or clicks "Request Quote"
-- **Progression**: Step 1 product selection → Step 2 quantity with volume pricing → Step 3 artwork upload + colors + text → Step 4 review → Submit quote request
-- **Success criteria**: Can complete all steps, upload files, see price updates, submit to POST /quotes/request, receive confirmation
+- **Progression**: Step 1 product selection from supplier catalog with search/filter → Step 2 quantity with volume pricing → Step 3 artwork upload with live preview + colors + text → Step 4 review → Submit quote request
+- **Success criteria**: Can browse supplier products with filters, complete all steps, upload files to supplier-sync API, see live product previews, see price updates, submit to POST /quotes/request, receive confirmation
 
 ### Product Customizer Interface
-- **Functionality**: CustomInk-style split interface with product preview (left) and tabbed customization panel (right) for detailed configuration
-- **Purpose**: Provides visual feedback while customizing, making the abstract process of bulk ordering tangible
-- **Trigger**: Customer clicks product from catalog or "Customize" button
-- **Progression**: Select product → View mockup → Choose Product tab (style/brand/color) → Add Design tab (upload/text) → Choose Sizes tab (breakdown) → Review & Price → Add to quote
-- **Success criteria**: Product preview displays, tabs navigate smoothly, size breakdown calculates totals, "Add to Quote" works, shows supplier badges
+- **Functionality**: CustomInk-style split interface with live product preview (left) and tabbed customization panel (right) for detailed configuration, connected to supplier-sync API for real-time product data
+- **Purpose**: Provides visual feedback while customizing, making the abstract process of bulk ordering tangible with interactive artwork positioning
+- **Trigger**: Customer clicks product from supplier catalog or "Customize" button
+- **Progression**: Select product from supplier catalog → View live mockup → Choose Product tab (supplier colors/sizes) → Add Design tab (upload artwork with drag-drop, position/scale/rotate on canvas) → Choose Sizes tab (breakdown) → Review & Price → Add to quote
+- **Success criteria**: Product preview displays with canvas-based rendering, artwork uploads successfully to supplier-sync API, artwork can be repositioned/scaled/rotated on product, color changes update preview instantly, size breakdown calculates totals, "Add to Quote" works, shows supplier badges, view switcher toggles front/back/side views
 
 ### Customer Dashboard & Order Management
 - **Functionality**: Protected dashboard with sidebar navigation showing overview, orders list, quotes list, and account settings with search/filter capabilities

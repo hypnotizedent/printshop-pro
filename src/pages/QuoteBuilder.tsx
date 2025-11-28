@@ -11,6 +11,7 @@ import { ArrowLeft, ArrowRight, Check, Upload, Package } from '@phosphor-icons/r
 import { toast } from 'sonner'
 import { api } from '@/lib/api'
 import { SizeBreakdown } from '@/types'
+import { ProductSelector } from '@/components/ProductSelector'
 
 const steps = [
   { id: 1, title: 'Product Selection', description: 'Choose your product type' },
@@ -182,26 +183,10 @@ export function QuoteBuilder() {
             <div className="space-y-6">
               <div>
                 <h2 className="text-2xl font-bold mb-2">Select Your Product</h2>
-                <p className="text-muted-foreground">Choose the type of product you want to customize</p>
+                <p className="text-muted-foreground">Choose from our supplier catalog</p>
               </div>
 
-              <div className="grid sm:grid-cols-2 gap-4">
-                {productTypes.map((product) => (
-                  <Card
-                    key={product.id}
-                    className={`p-6 cursor-pointer transition-all hover:shadow-md ${
-                      selectedProduct === product.id
-                        ? 'border-2 border-primary bg-primary/5'
-                        : 'border-2 border-transparent'
-                    }`}
-                    onClick={() => setSelectedProduct(product.id)}
-                  >
-                    <div className="text-5xl mb-3">{product.emoji}</div>
-                    <h3 className="font-semibold text-lg mb-1">{product.name}</h3>
-                    <p className="text-muted-foreground">From ${product.basePrice}</p>
-                  </Card>
-                ))}
-              </div>
+              <ProductSelector />
             </div>
           )}
 
