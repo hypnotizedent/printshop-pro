@@ -5,6 +5,7 @@ import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
 import { Separator } from '@/components/ui/separator'
+import { Navigation } from '@/components/Navigation'
 import { 
   Package, 
   MagnifyingGlass, 
@@ -57,44 +58,38 @@ export function Catalog() {
 
   return (
     <div className="min-h-screen bg-background">
-      <nav className="border-b border-border bg-white sticky top-0 z-10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
-            <div className="flex items-center gap-2 cursor-pointer" onClick={() => navigate('/')}>
-              <Package className="h-8 w-8 text-primary" weight="duotone" />
-              <span className="text-2xl font-bold text-primary">PrintFlow</span>
-            </div>
-            <div className="flex items-center gap-4">
-              <Button 
-                variant="ghost" 
-                className="relative"
-                onClick={() => navigate('/cart')}
-              >
-                <ShoppingCart className="h-5 w-5" />
-                {items.length > 0 && (
-                  <Badge 
-                    className="absolute -top-1 -right-1 h-5 w-5 p-0 flex items-center justify-center"
-                    variant="destructive"
-                  >
-                    {items.length}
-                  </Badge>
-                )}
-              </Button>
-            </div>
-          </div>
-        </div>
-      </nav>
+      <Navigation />
 
-      <div className="bg-primary text-primary-foreground py-12">
+      <div className="bg-gradient-to-br from-primary/10 to-accent/10 border-b border-border py-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h1 className="text-4xl font-bold mb-4">Product Catalog</h1>
-          <p className="text-xl opacity-90 mb-6">
-            Browse our supplier products and customize them with your artwork
-          </p>
+          <div className="flex items-center justify-between mb-6">
+            <div>
+              <h1 className="text-4xl font-bold mb-2">Product Catalog</h1>
+              <p className="text-xl text-muted-foreground">
+                Browse our supplier products and customize them with your artwork
+              </p>
+            </div>
+            <Button 
+              variant="outline" 
+              className="relative gap-2"
+              onClick={() => navigate('/cart')}
+            >
+              <ShoppingCart className="h-5 w-5" />
+              Cart
+              {items.length > 0 && (
+                <Badge 
+                  className="h-5 w-5 p-0 flex items-center justify-center"
+                  variant="destructive"
+                >
+                  {items.length}
+                </Badge>
+              )}
+            </Button>
+          </div>
 
           <form onSubmit={handleSearch} className="max-w-2xl">
             <div className="relative">
-              <MagnifyingGlass className="absolute left-4 top-1/2 transform -translate-y-1/2 h-5 w-5 opacity-60" />
+              <MagnifyingGlass className="absolute left-4 top-1/2 transform -translate-y-1/2 h-5 w-5 text-muted-foreground" />
               <Input
                 type="search"
                 placeholder="Search products by name or description..."
