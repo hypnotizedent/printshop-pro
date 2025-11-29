@@ -317,6 +317,12 @@
   }
 }
 
+@theme {
+  --color-border: var(--border);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+}
+
 @layer base {
   * {
     @apply border-border;
